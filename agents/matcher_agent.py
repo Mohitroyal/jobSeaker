@@ -48,7 +48,7 @@ def passes_hard_filters(
     # Seniority guard if candidate has <= 2 years experience
     exp_years = float(candidate_profile.get("experience_years", 1) or 1)
     if exp_years <= 2.5:
-        for senior_word in ("staff ", "principal ", "director", "vp ", "head of", "lead "):
+        for senior_word in ("staff ", "principal ", "director", "vp ", "head of", "lead ", "manager", "sr. "):
             if senior_word in title_l:
                 return False, f"seniority_mismatch:{senior_word.strip()}"
 

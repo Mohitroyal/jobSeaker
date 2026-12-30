@@ -14,6 +14,8 @@ from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from core.guards import detect_gate_in_html, is_restricted_domain
 
 
@@ -82,10 +84,17 @@ def submit_via_playwright(
                 "--disable-setuid-sandbox",
                 "--disable-dev-shm-usage",
                 "--disable-gpu",
+                "--single-process",
+                "--no-zygote",
+                "--js-flags=--max-old-space-size=128",
             ],
         )
         context = browser.new_context()
         page = context.new_page()
+        page.route(
+            "**/*.{png,jpg,jpeg,gif,webp,svg,woff,woff2,ttf,eot}",
+            lambda route: route.abort(),
+        )
         try:
             page.goto(job_url, wait_until="domcontentloaded", timeout=timeout_ms)
             page.wait_for_timeout(1500)
@@ -220,6 +229,78 @@ def submit_via_playwright(
         finally:
             context.close()
             browser.close()
+
+
+def submit_via_greenhouse_http(
+    *,
+    apply_target: str,
+    job_url: str,
+    company: str,
+    title: str,
+    resume_path: str | Path,
+    answers_map: dict[str, Any],
+    cover_note: str,
+    dry_run: bool = True,
+) -> SubmissionResult:
+    """Lightweight HTTP submission for Greenhouse boards (zero Chromium RAM overhead)."""
+    if is_restricted_domain(job_url):
+        return SubmissionResult(status="skipped_gated", diagnostic="restricted_platform_domain")
+
+    if dry_run:
+        return SubmissionResult(
+            status="dry_run_ready",
+            diagnostic=f"Dry-run Greenhouse HTTP payload prepared for {apply_target}.",
+        )
+
+    try:
+        with httpx.Client(timeout=20.0, follow_redirects=True) as client:
+            meta_resp = client.get(f"{apply_target}?questions=true")
+            if meta_resp.status_code == 200:
+                meta = meta_resp.json()
+                # Check if custom required questions exist that we cannot auto-map
+                questions = meta.get("questions") or []
+                required_custom = [
+                    q.get("label", "")
+                    for q in questions
+                    if q.get("required")
+                    and not any(
+                        k in (q.get("label") or "").lower()
+                        for k in ("first name", "last name", "email", "phone", "resume", "cv", "linkedin", "github", "website")
+                    )
+                ]
+                if len(required_custom) > 4:
+                    return SubmissionResult(
+                        status="skipped_gated",
+                        diagnostic=f"greenhouse_complex_custom_questions:{len(required_custom)}",
+                    )
+
+            data = {
+                "first_name": str(answers_map.get("first_name", "")),
+                "last_name": str(answers_map.get("last_name", "")),
+                "email": str(answers_map.get("email", "")),
+                "phone": str(answers_map.get("phone", "")),
+                "cover_letter": cover_note,
+            }
+            files = {}
+            resume_file = Path(resume_path)
+            if resume_file.exists():
+                files["resume"] = (resume_file.name, resume_file.read_bytes(), "application/pdf")
+
+            resp = client.post(apply_target, data=data, files=files)
+            if resp.status_code in (200, 201):
+                return SubmissionResult(
+                    status="submitted",
+                    diagnostic=f"Greenhouse API HTTP {resp.status_code}",
+                )
+            body_lower = resp.text.lower()
+            if "captcha" in body_lower or "recaptcha" in body_lower:
+                return SubmissionResult(status="skipped_gated", diagnostic="greenhouse_captcha_required")
+            return SubmissionResult(
+                status="failed",
+                diagnostic=f"greenhouse_http_{resp.status_code}:{resp.text[:150]}",
+            )
+    except Exception as exc:
+        return SubmissionResult(status="failed", diagnostic=f"greenhouse_http_error:{exc}")
 
 
 def submit_via_email(

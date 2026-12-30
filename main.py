@@ -16,7 +16,7 @@ from agents.discovery_agents import discover_all_jobs
 from agents.matcher_agent import evaluate_job_match, passes_hard_filters
 from agents.notifier_agent import format_submission_message, send_email_notification, send_telegram_message
 from agents.profile_agent import build_candidate_profile
-from agents.submitter_agent import submit_via_email, submit_via_playwright
+from agents.submitter_agent import submit_via_email, submit_via_greenhouse_http, submit_via_playwright
 from agents.tailor_agent import tailor_application
 from core.db import Database
 from core.guards import normalize_text
@@ -150,6 +150,17 @@ def run_once() -> dict[str, int]:
                 resume_path=profile["resume_path"],
                 cover_note=tailored["cover_note"],
                 candidate_name=profile["full_name"],
+                dry_run=dry_run,
+            )
+        elif job.apply_type == "greenhouse_api" and job.apply_target:
+            sub_res = submit_via_greenhouse_http(
+                apply_target=job.apply_target,
+                job_url=job.job_url,
+                company=job.company,
+                title=job.title,
+                resume_path=profile["resume_path"],
+                answers_map=tailored["answers_map"],
+                cover_note=tailored["cover_note"],
                 dry_run=dry_run,
             )
         else:
