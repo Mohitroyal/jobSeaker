@@ -1,0 +1,14 @@
+# Secrets & local runtime data
+.env
+data/
+*.db
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Android build outputs
+android_app/.gradle/
+android_app/.gradle_user/
+android_app/app/build/
+android_app/local.properties
+*.apk

@@ -1,0 +1,42 @@
+full_name: "POKKALA MOHITH ROYAL"
+email: "mohithroyal16450@gmail.com"
+phone: "+91 9346843889"
+city: "Bangalore"
+country: "India"
+linkedin_url: ""
+github_url: ""
+portfolio_url: ""
+
+target_roles:
+  - "Backend Engineer"
+  - "Backend Developer"
+  - "Python Developer"
+  - "Machine Learning Engineer"
+  - "Django Developer"
+  - "Full Stack Developer"
+
+preferred_locations:
+  - "Remote"
+  - "Bangalore"
+  - "Bengaluru"
+  - "Hyderabad"
+
+experience_years: 1
+notice_period_days: 15
+current_ctc_lpa: ""
+expected_ctc_lpa: ""
+work_authorization_india: true
+requires_visa_sponsorship: false
+willing_to_relocate: true
+
+eeo_defaults:
+  gender: "Prefer not to say"
+  veteran_status: "Prefer not to say"
+  disability_status: "Prefer not to say"
+
+excluded_companies: []
+excluded_keywords:
+  - "Unpaid"
+  - "10+ years"
+  - "Staff"
+  - "Principal"

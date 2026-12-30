@@ -1,0 +1,24 @@
+# Public ATS company slugs (zero API key required)
+greenhouse:
+  - stripe
+  - databricks
+  - figma
+  - discord
+  - cloudflare
+
+lever:
+  - netflix
+  - spotify
+  - palantir
+
+ashby:
+  - linear
+  - notion
+  - vercel
+  - ramp
+
+# Search queries for aggregator APIs (Adzuna, Remotive, Arbeitnow, SerpAPI)
+search_queries:
+  - "Python Developer"
+  - "Backend Developer"
+  - "Full Stack Developer"
