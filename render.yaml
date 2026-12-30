@@ -5,6 +5,8 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
+      - key: DAEMON_AUTO_START
+        value: "true"
       - key: DRY_RUN
         value: "true"
       - key: MIN_MATCH_SCORE

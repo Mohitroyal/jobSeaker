@@ -75,7 +75,15 @@ def submit_via_playwright(
     ss_file = ss_dir / f"{_safe_filename(company)}_{_safe_filename(title)}.png"
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(
+            headless=True,
+            args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+            ],
+        )
         context = browser.new_context()
         page = context.new_page()
         try:

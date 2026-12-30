@@ -79,7 +79,8 @@ async def lifespan(_app: FastAPI):
         saved = db.get_setting(env_key)
         if saved:
             os.environ[env_key] = saved
-    if db.get_setting("daemon_enabled", "false").lower() == "true":
+    default_daemon = os.getenv("DAEMON_AUTO_START", "true").strip().lower()
+    if db.get_setting("daemon_enabled", default_daemon).lower() == "true":
         _start_scheduler(run_immediately=True)
     yield
     if _scheduler and _scheduler.running:
