@@ -109,7 +109,12 @@ class SwarmApiClient(
         conn.disconnect()
 
         if (code !in 200..299) {
-            throw RuntimeException("HTTP $code: $raw")
+            val cleanMsg = if (raw.trimStart().startsWith("<")) {
+                "Server temporarily unavailable (Render restarting or out of memory)"
+            } else {
+                raw.take(200)
+            }
+            throw RuntimeException("HTTP $code: $cleanMsg")
         }
         if (raw.isBlank()) JSONObject() else JSONObject(raw)
     }

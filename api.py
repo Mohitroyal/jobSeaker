@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import threading
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -59,7 +59,7 @@ def _start_scheduler(run_immediately: bool = False) -> int:
     if _scheduler and _scheduler.running:
         return interval
     _scheduler = BackgroundScheduler()
-    next_time = datetime.now(timezone.utc) if run_immediately else None
+    next_time = (datetime.now(timezone.utc) + timedelta(seconds=15)) if run_immediately else None
     _scheduler.add_job(
         _safe_run_once,
         "interval",

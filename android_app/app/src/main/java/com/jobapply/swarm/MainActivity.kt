@@ -267,9 +267,18 @@ fun DashboardTab(
         }
 
         Card(modifier = Modifier.fillMaxWidth()) {
+            val latestRun = stats.recentRuns.firstOrNull()
+            val totalRejected = (stats.byStatus["skipped_low_score"] ?: 0) +
+                (stats.byStatus["skipped_gated"] ?: 0) +
+                (stats.byStatus["failed"] ?: 0)
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Swarm Overview", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Discovered Jobs: ${stats.totalJobsDiscovered}")
+                Text("Scraped (Latest Run): ${latestRun?.scrapedCount ?: 0}")
+                Text("Matched (Latest Run): ${latestRun?.matchedCount ?: 0}")
+                Text("Rejected / Skipped (Latest Run): ${latestRun?.skippedCount ?: 0}")
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text("Saved Jobs in DB: ${stats.totalJobsDiscovered}")
+                Text("Total Rejected / Gated in DB: $totalRejected")
                 Text("Submitted Today: ${stats.submittedToday} / ${stats.maxApplicationsPerDay}")
                 Text("Dry-Run Ready Today: ${stats.dryRunToday}")
                 Text("Min Match Score: ${stats.minMatchScore}/100")

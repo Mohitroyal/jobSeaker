@@ -309,7 +309,7 @@ def fetch_serpapi_jobs(query: str, timeout: float = 15.0) -> list[DiscoveredJob]
 
 def discover_all_jobs(
     companies_yaml_path: str | Path = "inputs/companies.yaml",
-    max_workers: int = 8,
+    max_workers: int = 3,
 ) -> tuple[list[DiscoveredJob], list[str]]:
     """Run all configured discovery collectors in parallel and deduplicate by URL hash."""
     cfg_path = Path(companies_yaml_path)
