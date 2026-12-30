@@ -132,7 +132,7 @@ def get_stats() -> dict[str, Any]:
     stats["daemon_running"] = bool(_scheduler and _scheduler.running)
     stats["cycle_in_progress"] = _is_running
     stats["dry_run"] = os.getenv("DRY_RUN", "true").strip().lower() in {"1", "true", "yes", "on"}
-    stats["max_applications_per_day"] = int(os.getenv("MAX_APPLICATIONS_PER_DAY", "15"))
+    stats["max_applications_per_day"] = int(os.getenv("MAX_APPLICATIONS_PER_DAY", "60"))
     stats["min_match_score"] = int(os.getenv("MIN_MATCH_SCORE", "75"))
     stats["recent_runs"] = db.list_agent_runs(limit=5)
     return stats
@@ -158,7 +158,7 @@ def get_config() -> dict[str, Any]:
     return {
         "dry_run": os.getenv("DRY_RUN", "true").strip().lower() in {"1", "true", "yes", "on"},
         "min_match_score": int(os.getenv("MIN_MATCH_SCORE", "75")),
-        "max_applications_per_day": int(os.getenv("MAX_APPLICATIONS_PER_DAY", "15")),
+        "max_applications_per_day": int(os.getenv("MAX_APPLICATIONS_PER_DAY", "60")),
         "company_cooldown_days": int(os.getenv("COMPANY_COOLDOWN_DAYS", "30")),
         "poll_interval_minutes": int(os.getenv("POLL_INTERVAL_MINUTES", "60")),
         "daemon_running": bool(_scheduler and _scheduler.running),

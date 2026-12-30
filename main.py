@@ -43,7 +43,7 @@ def run_once() -> dict[str, int]:
 
     dry_run = _env_bool("DRY_RUN", True)
     min_score = int(os.getenv("MIN_MATCH_SCORE", "75"))
-    max_per_day = int(os.getenv("MAX_APPLICATIONS_PER_DAY", "15"))
+    max_per_day = int(os.getenv("MAX_APPLICATIONS_PER_DAY", "60"))
     cooldown_days = int(os.getenv("COMPANY_COOLDOWN_DAYS", "30"))
 
     db = Database()

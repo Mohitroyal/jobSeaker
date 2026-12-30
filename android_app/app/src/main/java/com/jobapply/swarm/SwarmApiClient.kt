@@ -31,7 +31,7 @@ data class SwarmStats(
     val totalJobsDiscovered: Int = 0,
     val submittedToday: Int = 0,
     val dryRunToday: Int = 0,
-    val maxApplicationsPerDay: Int = 15,
+    val maxApplicationsPerDay: Int = 60,
     val minMatchScore: Int = 75,
     val dryRun: Boolean = true,
     val daemonRunning: Boolean = false,
@@ -55,7 +55,7 @@ data class JobItem(
 data class SwarmConfig(
     val dryRun: Boolean = true,
     val minMatchScore: Int = 75,
-    val maxApplicationsPerDay: Int = 15,
+    val maxApplicationsPerDay: Int = 60,
     val pollIntervalMinutes: Int = 60,
     val daemonRunning: Boolean = false
 )

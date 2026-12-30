@@ -12,7 +12,7 @@ services:
       - key: MIN_MATCH_SCORE
         value: "75"
       - key: MAX_APPLICATIONS_PER_DAY
-        value: "15"
+        value: "60"
       - key: COMPANY_COOLDOWN_DAYS
         value: "30"
       - key: POLL_INTERVAL_MINUTES
