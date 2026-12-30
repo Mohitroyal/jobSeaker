@@ -72,6 +72,10 @@ def passes_hard_filters(
         norm_loc = loc_l.replace("bengaluru", "bangalore")
         norm_prefs = [p.replace("bengaluru", "bangalore") for p in preferred_locs]
         country = str(candidate_profile.get("country", "")).lower()
+        if country and country not in norm_loc:
+            us_only_markers = ("us-remote", "us remote", "remote in us", "remote in the us", "remote in canada", "united states only")
+            if any(m in norm_loc for m in us_only_markers):
+                return False, f"country_restricted_remote:{location}"
         remote_aliases = ("remote", "anywhere", "worldwide", "global", "work from home", "wfh")
         allows_remote = "remote" in norm_prefs and any(alias in norm_loc for alias in remote_aliases)
         if not allows_remote and not any(p in norm_loc for p in norm_prefs) and (not country or country not in norm_loc):
@@ -86,10 +90,20 @@ def _deterministic_match_fallback(
     jd_text: str,
     candidate_profile: dict[str, Any],
 ) -> dict[str, Any]:
-    skills = [str(s).lower() for s in (candidate_profile.get("skills") or []) if s]
+    raw_skills = [str(s).lower() for s in (candidate_profile.get("skills") or []) if s]
+    skill_tokens: set[str] = set()
+    for s in raw_skills:
+        for tok in re.split(r"[,/()]+", s):
+            cleaned = tok.strip()
+            if len(cleaned) >= 2:
+                skill_tokens.add(cleaned)
+
     jd_l = f"{title} {jd_text}".lower()
-    matched = [s for s in skills if s in jd_l]
-    score = min(90, 45 + len(matched) * 6) if skills else 55
+    title_l = (title or "").lower()
+    matched = [s for s in sorted(skill_tokens) if re.search(rf"\b{re.escape(s)}\b", jd_l)]
+
+    title_bonus = 20 if any(k in title_l for k in ("backend", "python", "django", "fastapi", "machine learning", "ml", "full stack", "software engineer")) else 0
+    score = min(92, 45 + title_bonus + len(matched) * 5)
     return {
         "match_score": score,
         "eligible": True,

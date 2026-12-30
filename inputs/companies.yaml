@@ -7,7 +7,6 @@ greenhouse:
   - cloudflare
 
 lever:
-  - netflix
   - spotify
   - palantir
 
